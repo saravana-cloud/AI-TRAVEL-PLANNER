@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>AI Travel Planner – Smart Itinerary Generator</title>
+  <meta name="description"
+    content="Generate smart day-wise travel itineraries with budget planning using AI rule-based logic." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg-s: #e8f4fd;
+      --bg-e: #fce4ec;
+      --card: rgba(255, 255, 255, .72);
+      --blur: blur(18px);
+      --bdr: rgba(255, 255, 255, .5);
+      --pri: #4f8ef7;
+      --prid: #3a6fd8;
+      --acc: #ff7b54;
+      --grn: #28c76f;
+      --pur: #9e6bff;
+      --tx1: #1a1a2e;
+      --tx2: #4a4a68;
+      --tx3: #7e7e9a;
+      --shd: 0 8px 32px rgba(79, 142, 247, .15);
+      --r: 20px;
+      --rs: 12px;
+      --c1: #4f8ef7;
+      --c2: #ff7b54;
+      --c3: #28c76f;
+      --c4: #9e6bff;
+      --c5: #f7c948;
+      --c6: #e05c8a;
+      --c7: #30bcd4;
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, var(--bg-s), var(--bg-e));
+      min-height: 100vh;
+      color: var(--tx1);
+      background-attachment: fixed
+    }
+
+    /* blobs */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: .32;
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 12s ease-in-out infinite alternate
+    }
+
+    .b1 {
+      width: 420px;
+      height: 420px;
+      background: #a3c6ff;
+      top: -120px;
+      left: -80px;
+      animation-duration: 14s
+    }
+
+    .b2 {
+      width: 350px;
+      height: 350px;
+      background: #ffb3c6;
+      bottom: -100px;
+      right: -60px;
+      animation-duration: 10s;
+      animation-delay: -5s
+    }
+
+    .b3 {
+      width: 260px;
+      height: 260px;
+      background: #a8edda;
+      top: 45%;
+      left: 55%;
+      animation-duration: 16s;
+      animation-delay: -3s
+    }
+
+    @keyframes drift {
+      from {
+        transform: translate(0, 0) scale(1)
+      }
+
+      to {
+        transform: translate(30px, 20px) scale(1.08)
+      }
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px 60px
+    }
+
+    /* header */
+    header {
+      text-align: center;
+      margin-bottom: 30px
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      backdrop-filter: var(--blur);
+      border: 1px solid var(--bdr);
+      border-radius: 50px;
+      padding: 8px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shd)
+    }
+
+    .logo-tag {
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--pri);
+      letter-spacing: .12em;
+      text-transform: uppercase
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -.5px
+    }
+
+    h1 .hl {
+      background: linear-gradient(90deg, var(--pri), var(--acc));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    .sub {
+      margin-top: 8px;
+      font-size: .95rem;
+      color: var(--tx2)
+    }
+
+    /* pills */
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 28px
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 50px;
+      font-size: .76rem;
+      font-weight: 600;
+      color: var(--tx2);
+      background: rgba(255, 255, 255, .6);
+      border: 1px solid rgba(255, 255, 255, .7);
+      backdrop-filter: blur(10px);
+      transition: transform .2s
+    }
+
+    .pill:hover {
+      transform: translateY(-2px)
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%
+    }
+
+    .db {
+      background: var(--pri)
+    }
+
+    .do {
+      background: var(--acc)
+    }
+
+    .dg {
+      background: var(--grn)
+    }
+
+    .dp {
+      background: var(--pur)
+    }
+
+    /* glass card */
+    .gc {
+      background: var(--card);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid var(--bdr);
+      border-radius: var(--r);
+      box-shadow: var(--shd)
+    }
+
+    /* form card */
+    .fc {
+      width: 100%;
+      max-width: 600px;
+      padding: 34px 36px;
+      margin-bottom: 28px
+    }
+
+    .fc h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    /* form groups */
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px
+    }
+
+    .fg {
+      margin-bottom: 20px
+    }
+
+    label.lbl {
+      display: block;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--tx2);
+      margin-bottom: 6px;
+      letter-spacing: .04em;
+      text-transform: uppercase
+    }
+
+    .sw {
+      position: relative
+    }
+
+    .sw::after {
+      content: '▾';
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--pri);
+      pointer-events: none
+    }
+
+    select,
+    input[type=number],
+    input[type=text] {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1.5px solid rgba(200, 210, 255, .6);
+      border-radius: var(--rs);
+      background: rgba(255, 255, 255, .85);
+      font-family: 'Inter', sans-serif;
+      font-size: .93rem;
+      color: var(--tx1);
+      outline: none;
+      transition: border-color .25s, box-shadow .25s;
+      appearance: none;
+      -webkit-appearance: none
+    }
+
+    select {
+      cursor: pointer
+    }
+
+    select:focus,
+    input:focus {
+      border-color: var(--pri);
+      box-shadow: 0 0 0 3px rgba(79, 142, 247, .18)
+    }
+
+    /* budget bar */
+    .budget-tier {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: .78rem;
+      color: var(--tx3)
+    }
+
+    .tier-bar {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(0, 0, 0, .08);
+      overflow: hidden
+    }
+
+    .tier-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width .5s, background .5s
+    }
+
+    /* interest grid */
+    .ig {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px
+    }
+
+    @media(min-width:520px) {
+      .ig {
+        grid-template-columns: repeat(6, 1fr)
+      }
+    }
+
+    .io {
+      display: none
+    }
+
+    .il {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 12px 8px;
+      border-radius: var(--rs);
+      border: 2px solid rgba(200, 210, 255, .5);
+      background: rgba(255, 255, 255, .75);
+      cursor: pointer;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--tx2);
+      transition: all .25s;
+      text-align: center
+    }
+
+    .il .em {
+      font-size: 1.6rem
+    }
+
+    .io:checked+.il {
+      border-color: var(--pri);
+      background: rgba(79, 142, 247, .12);
+      color: var(--pri);
+      box-shadow: 0 4px 14px rgba(79, 142, 247, .2);
+      transform: translateY(-2px)
+    }
+
+    /* btn */
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: var(--rs);
+      background: linear-gradient(135deg, var(--pri), #6b7ff7);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: .97rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: transform .2s, box-shadow .25s;
+      box-shadow: 0 6px 20px rgba(79, 142, 247, .4)
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(79, 142, 247, .5)
+    }
+
+    .btn:active {
+      transform: translateY(0)
+    }
+
+    .btn .bi {
+      font-size: 1.15rem;
+      transition: transform .4s
+    }
+
+    .btn:hover .bi {
+      transform: rotate(20deg)
+    }
+
+    /* error */
+    .err {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 15px;
+      border-radius: var(--rs);
+      background: rgba(255, 80, 80, .1);
+      border: 1px solid rgba(255, 80, 80, .3);
+      color: #c0392b;
+      font-size: .86rem;
+      font-weight: 500
+    }
+
+    /* result */
+    #ra {
+      width: 100%;
+      max-width: 820px;
+      display: none;
+      animation: fsu .5s ease both
+    }
+
+    @keyframes fsu {
+      from {
+        opacity: 0;
+        transform: translateY(28px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .rh {
+      padding: 24px 28px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px
+    }
+
+    .rt {
+      font-size: 1.28rem;
+      font-weight: 800
+    }
+
+    .rt span {
+      color: var(--pri)
+    }
+
+    .rsub {
+      font-size: .84rem;
+      color: var(--tx2);
+      margin-top: 3px
+    }
+
+    .meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .mb {
+      padding: 4px 11px;
+      border-radius: 50px;
+      font-size: .76rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--pri)
+    }
+
+    .mb.o {
+      background: var(--acc)
+    }
+
+    .mb.g {
+      background: var(--grn)
+    }
+
+    .mb.p {
+      background: var(--pur)
+    }
+
+    /* budget summary row */
+    .bsum {
+      padding: 16px 22px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px
+    }
+
+    .bs-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: .84rem
+    }
+
+    .bs-icon {
+      font-size: 1.2rem
+    }
+
+    .bs-label {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--tx3);
+      margin-bottom: 1px
+    }
+
+    .bs-val {
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--tx1)
+    }
+
+    .bs-sep {
+      width: 1px;
+      height: 36px;
+      background: rgba(0, 0, 0, .09)
+    }
+
+    /* days grid */
+    .dg2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px
+    }
+
+    .dc {
+      padding: 22px 20px;
+      border-radius: var(--r);
+      border-top: 4px solid;
+      position: relative;
+      overflow: hidden
+    }
+
+    .dc::before {
+      content: '';
+      position: absolute;
+      top: -20px;
+      right: -20px;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      opacity: .07;
+      background: currentColor
+    }
+
+    /* dynamic day colours cycle */
+    .dc:nth-child(7n+1) {
+      border-color: var(--c1);
+      color: var(--c1)
+    }
+
+    .dc:nth-child(7n+1) .dbadge {
+      background: var(--c1)
+    }
+
+    .dc:nth-child(7n+2) {
+      border-color: var(--c2);
+      color: var(--c2)
+    }
+
+    .dc:nth-child(7n+2) .dbadge {
+      background: var(--c2)
+    }
+
+    .dc:nth-child(7n+3) {
+      border-color: var(--c3);
+      color: var(--c3)
+    }
+
+    .dc:nth-child(7n+3) .dbadge {
+      background: var(--c3)
+    }
+
+    .dc:nth-child(7n+4) {
+      border-color: var(--c4);
+      color: var(--c4)
+    }
+
+    .dc:nth-child(7n+4) .dbadge {
+      background: var(--c4)
+    }
+
+    .dc:nth-child(7n+5) {
+      border-color: var(--c5);
+      color: var(--c5)
+    }
+
+    .dc:nth-child(7n+5) .dbadge {
+      background: var(--c5)
+    }
+
+    .dc:nth-child(7n+6) {
+      border-color: var(--c6);
+      color: var(--c6)
+    }
+
+    .dc:nth-child(7n+6) .dbadge {
+      background: var(--c6)
+    }
+
+    .dc:nth-child(7n+0) {
+      border-color: var(--c7);
+      color: var(--c7)
+    }
+
+    .dc:nth-child(7n+0) .dbadge {
+      background: var(--c7)
+    }
+
+    .dbadge {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 50px;
+      font-size: .75rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 12px
+    }
+
+    .dtitle {
+      font-size: .95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--tx1)
+    }
+
+    .pl {
+      list-style: none
+    }
+
+    .pi {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(0, 0, 0, .05);
+      color: var(--tx1);
+      font-size: .86rem;
+      animation: pop .35s ease both
+    }
+
+    .pi:last-child {
+      border: none
+    }
+
+    .pi::before {
+      content: '📍';
+      font-size: .85rem;
+      flex-shrink: 0;
+      margin-top: 1px
+    }
+
+    .pi.tip::before {
+      content: '💡'
+    }
+
+    .pi.budget-note::before {
+      content: '💰'
+    }
+
+    .pi .pn {
+      font-weight: 600
+    }
+
+    .pi .pnote {
+      font-size: .75rem;
+      color: var(--tx3);
+      margin-top: 1px
+    }
+
+    @keyframes pop {
+      from {
+        opacity: 0;
+        transform: translateX(-8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0)
+      }
+    }
+
+    /* reasoning */
+    .ar {
+      margin-top: 4px;
+      padding: 20px 24px;
+      border-radius: var(--r)
+    }
+
+    .ar h3 {
+      font-size: .88rem;
+      font-weight: 700;
+      color: var(--tx2);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      margin-bottom: 12px
+    }
+
+    .rr {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: .82rem;
+      color: var(--tx2);
+      padding: 7px 0;
+      border-bottom: 1px dashed rgba(0, 0, 0, .06)
+    }
+
+    .rr:last-child {
+      border: none
+    }
+
+    .rl {
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: .7rem;
+      font-weight: 700;
+      background: rgba(79, 142, 247, .12);
+      color: var(--pri);
+      white-space: nowrap;
+      flex-shrink: 0
+    }
+
+    .rarr {
+      color: var(--acc);
+      font-weight: 700;
+      flex-shrink: 0
+    }
+
+    footer {
+      margin-top: 46px;
+      text-align: center;
+      font-size: .76rem;
+      color: var(--tx3)
+    }
+
+    @media(max-width:520px) {
+      .fc {
+        padding: 24px 18px
+      }
+
+      .row2 {
+        grid-template-columns: 1fr
+      }
+
+      .ig {
+        grid-template-columns: repeat(3, 1fr)
+      }
+    }
+
+    @media(min-width:521px) and (max-width:700px) {
+      .ig {
+        grid-template-columns: repeat(3, 1fr)
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="page">
+
+    <header>
+      <div class="logo"><span>🤖</span><span class="logo-tag">Rule-Based AI Planning Agent</span></div>
+      <h1>AI <span class="hl">Travel Planner</span></h1>
+      <p class="sub">Intelligent day-wise itineraries with budget planning &amp; rule-based reasoning</p>
+    </header>
+
+    <div class="pills">
+      <div class="pill"><span class="dot db"></span>Knowledge Base</div>
+      <div class="pill"><span class="dot do"></span>Rule-Based Reasoning</div>
+      <div class="pill"><span class="dot dg"></span>Planning Agent</div>
+      <div class="pill"><span class="dot dp"></span>Budget Planner</div>
+    </div>
+
+    <!-- FORM -->
+    <div class="gc fc">
+      <h2><span>✈️</span> Plan Your Trip</h2>
+
+      <div class="fg">
+        <label class="lbl" for="city">📍 Select City</label>
+        <div class="sw">
+          <select id="city">
+            <option value="">— Choose a destination —</option>
+            <optgroup label="Tamil Nadu">
+              <option value="Chennai">Chennai</option>
+              <option value="Madurai">Madurai</option>
+              <option value="Ooty">Ooty</option>
+              <option value="Rameswaram">Rameswaram</option>
+              <option value="Kanyakumari">Kanyakumari</option>
+            </optgroup>
+            <optgroup label="Rajasthan">
+              <option value="Jaipur">Jaipur</option>
+              <option value="Udaipur">Udaipur</option>
+              <option value="Jodhpur">Jodhpur</option>
+            </optgroup>
+            <optgroup label="Goa &amp; Coast">
+              <option value="Goa">Goa</option>
+              <option value="Mumbai">Mumbai</option>
+              <option value="Pondicherry">Pondicherry</option>
+              <option value="Alleppey">Alleppey (Kerala)</option>
+            </optgroup>
+            <optgroup label="Heritage &amp; Spiritual">
+              <option value="Varanasi">Varanasi</option>
+              <option value="Agra">Agra</option>
+              <option value="Hampi">Hampi</option>
+              <option value="Mysore">Mysore</option>
+              <option value="Hyderabad">Hyderabad</option>
+            </optgroup>
+            <optgroup label="North &amp; Hills">
+              <option value="Delhi">Delhi</option>
+              <option value="Manali">Manali</option>
+              <option value="Darjeeling">Darjeeling</option>
+              <option value="Shimla">Shimla</option>
+            </optgroup>
+            <optgroup label="South &amp; Nature">
+              <option value="Coorg">Coorg (Kodagu)</option>
+              <option value="Kolkata">Kolkata</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="fg">
+          <label class="lbl" for="days">📅 Number of Days</label>
+          <input type="number" id="days" min="1" max="14" value="3" placeholder="1 – 14" />
+        </div>
+        <div class="fg">
+          <label class="lbl" for="budget">💰 Budget (₹ / person)</label>
+          <input type="number" id="budget" min="500" step="500" value="8000" placeholder="e.g. 8000" />
+          <div class="budget-tier">
+            <span id="tier-label">Medium</span>
+            <div class="tier-bar">
+              <div class="tier-fill" id="tier-fill" style="width:50%;background:var(--acc)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label class="lbl">🎯 Travel Interest</label>
+        <div class="ig">
+          <div><input type="radio" name="interest" id="i-beach" value="beach" class="io" />
+            <label for="i-beach" class="il"><span class="em">🏖️</span>Beach</label>
+          </div>
+          <div><input type="radio" name="interest" id="i-temple" value="temple" class="io" checked />
+            <label for="i-temple" class="il"><span class="em">🛕</span>Temple</label>
+          </div>
+          <div><input type="radio" name="interest" id="i-history" value="history" class="io" />
+            <label for="i-history" class="il"><span class="em">🏛️</span>History</label>
+          </div>
+          <div><input type="radio" name="interest" id="i-adventure" value="adventure" class="io" />
+            <label for="i-adventure" class="il"><span class="em">🧗</span>Adventure</label>
+          </div>
+          <div><input type="radio" name="interest" id="i-nature" value="nature" class="io" />
+            <label for="i-nature" class="il"><span class="em">🌿</span>Nature</label>
+          </div>
+          <div><input type="radio" name="interest" id="i-food" value="food" class="io" />
+            <label for="i-food" class="il"><span class="em">🍜</span>Food</label>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn" id="gbtn" onclick="generatePlan()">
+        <span class="bi">🧠</span> Generate Travel Plan
+      </button>
+      <div class="err" id="err"></div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="ra">
+      <div class="gc rh">
+        <div>
+          <div class="rt">🗺️ Your <span>AI Travel Plan</span></div>
+          <div class="rsub" id="rsub"></div>
+        </div>
+        <div class="meta" id="meta"></div>
+      </div>
+      <div class="gc bsum" id="bsum"></div>
+      <div class="dg2" id="dgrid"></div>
+      <div class="gc ar" id="aipanel"></div>
+    </div>
+
+    <footer>
+      <p>🤖 AI Travel Planner &nbsp;|&nbsp; Knowledge Representation · Rule Engine · Planning Agent · Budget Planner</p>
+      <p style="margin-top:3px">Educational AI Demo · All logic runs in the browser · No backend required</p>
+    </footer>
+  </div>
+
+  <script>
+    /* =====================================================================
+       AI TRAVEL PLANNER — Enhanced JS
+       Concepts: Knowledge Base · Rule Engine · Planning Agent · Budget Rules
+       ===================================================================== */
+
+    /* ── [1] KNOWLEDGE BASE ─────────────────────────────────────────────── */
+    const KB = {
+      Chennai: {
+        beach: [
+          { n: "Marina Beach", d: "World's 2nd longest urban beach", cost: 0 },
+          { n: "Elliot's Beach", d: "Peaceful café-lined shore", cost: 0 },
+          { n: "Mahabalipuram Beach", d: "UNESCO heritage coastal town", cost: 150 },
+          { n: "Kovalam Beach", d: "Scenic lighthouse beach", cost: 0 },
+          { n: "Silver Beach, ECR", d: "Serene East Coast Road beach", cost: 0 },
+        ],
+        temple: [
+          { n: "Kapaleeshwarar Temple", d: "600-yr Dravidian masterpiece", cost: 0 },
+          { n: "Ashtalakshmi Temple", d: "8 forms of Lakshmi by the sea", cost: 0 },
+          { n: "Parthasarathy Temple", d: "One of Chennai's oldest shrines", cost: 0 },
+          { n: "Vadapalani Murugan Temple", d: "Famous pilgrimage hub", cost: 0 },
+          { n: "Marundeeswarar Temple", d: "Shiva temple near the sea", cost: 0 },
+        ],
+        history: [
+          { n: "Fort St. George", d: "First English fort in India, 1644", cost: 25 },
+          { n: "Mahabalipuram Monuments", d: "8th-century UNESCO rock carvings", cost: 600 },
+          { n: "Government Museum", d: "Oldest museum in South Asia", cost: 15 },
+          { n: "Santhome Cathedral", d: "Built over St. Thomas's tomb", cost: 0 },
+          { n: "Arignar Anna Zoological Park", d: "One of India's largest zoos", cost: 50 },
+        ],
+        adventure: [
+          { n: "Muttukadu Kayaking", d: "Kayak & windsurf on backwaters", cost: 300 },
+          { n: "ECR Cycling Trail", d: "Scenic 40km coastal cycling", cost: 200 },
+          { n: "VGP Snow Kingdom", d: "Indoor snow theme park", cost: 950 },
+          { n: "Covelong Surfing", d: "Surf lessons at Covelong Point", cost: 600 },
+        ],
+        nature: [
+          { n: "Guindy National Park", d: "Urban jungle inside the city", cost: 15 },
+          { n: "Adyar Eco Park & Estuary", d: "Mangrove & bird-watching zone", cost: 0 },
+          { n: "Pulicat Bird Sanctuary", d: "Flamingo nesting ground nearby", cost: 20 },
+          { n: "Theosophical Society Garden", d: "Ancient banyan & lush gardens", cost: 0 },
+        ],
+        food: [
+          { n: "Mylapore Filter Coffee Walk", d: "Heritage café trail for coffee lovers", cost: 150 },
+          { n: "Sowcarpet Street Food", d: "Jain snacks, chaat & sweets hub", cost: 200 },
+          { n: "Besant Nagar Café Hopping", d: "Beach-side cafés & fusion bites", cost: 400 },
+          { n: "Marina Sundal & Murukku Stalls", d: "Iconic beachside snack culture", cost: 50 },
+        ]
+      },
+      Madurai: {
+        beach: [
+          { n: "Rameswaram Beach", d: "Sacred coastal town, 2h away", cost: 0 },
+          { n: "Pamban Bridge View", d: "India's first sea bridge panorama", cost: 0 },
+          { n: "Dhanushkodi Beach", d: "Ghost town at land's end", cost: 0 },
+        ],
+        temple: [
+          { n: "Meenakshi Amman Temple", d: "Iconic 14-tower Dravidian marvel", cost: 50 },
+          { n: "Koodal Azhagar Temple", d: "Three-tiered Vishnu shrine", cost: 0 },
+          { n: "Thiruparankundram Temple", d: "Rock-cut cave temple on a hill", cost: 0 },
+          { n: "Pazhamudir Cholai", d: "Hilltop Murugan shrine", cost: 0 },
+          { n: "Kazhugumalai Murugan Temple", d: "South Tamil Nadu hill shrine", cost: 0 },
+        ],
+        history: [
+          { n: "Thirumalai Nayakkar Palace", d: "17th-century royal palace", cost: 50 },
+          { n: "Gandhi Memorial Museum", d: "Museum at Mahatma Gandhi memorial", cost: 5 },
+          { n: "Vandiyur Mariamman Teppakulam", d: "Ancient tank built in 1646", cost: 0 },
+          { n: "Alagar Kovil", d: "Vishnu temple in Alagar Hills", cost: 0 },
+        ]
+      },
+      Ooty: {
+        beach: [
+          { n: "Pykara Lake & Falls", d: "Scenic Nilgiri lake & waterfall", cost: 50 },
+          { n: "Emerald Lake", d: "Hidden reservoir in tea gardens", cost: 0 },
+        ],
+        temple: [
+          { n: "Elk Hill Murugan Temple", d: "Hilltop shrine with valley views", cost: 0 },
+          { n: "Toda Shrine", d: "Unique tribal prayer site", cost: 0 },
+        ],
+        history: [
+          { n: "Ooty Botanical Gardens", d: "150-yr-old colonial gardens", cost: 30 },
+          { n: "Nilgiri Mountain Railway", d: "UNESCO toy train heritage", cost: 120 },
+          { n: "Stone House", d: "Oldest British bungalow in Ooty", cost: 0 },
+          { n: "Government Rose Garden", d: "Largest rose garden in India", cost: 15 },
+          { n: "Tea Factory Tour", d: "See how Nilgiri tea is made", cost: 80 },
+        ]
+      },
+      Rameswaram: {
+        beach: [
+          { n: "Agni Theertham Beach", d: "Sacred beachfront of Ram Setu", cost: 0 },
+          { n: "Dhanushkodi Beach", d: "Tip of India – ghost town sands", cost: 0 },
+          { n: "Ariyaman Beach", d: "Clear water with coral reefs", cost: 30 },
+        ],
+        temple: [
+          { n: "Ramanathaswamy Temple", d: "One of 12 Jyotirlingas – 1.2km corridor", cost: 0 },
+          { n: "Gandhamadhana Parvatham", d: "Footprint of Rama shrine on hill", cost: 0 },
+          { n: "Kothandaramaswamy Temple", d: "Only surviving structure of Dhanushkodi", cost: 0 },
+        ],
+        history: [
+          { n: "Pamban Bridge", d: "India's first sea bridge (1914)", cost: 0 },
+          { n: "APJ Abdul Kalam Memorial", d: "Birth house of India's Missile Man", cost: 0 },
+          { n: "Dhanushkodi Ruins", d: "Cyclone-destroyed ghost town", cost: 0 },
+        ]
+      },
+      Kanyakumari: {
+        beach: [
+          { n: "Kanyakumari Beach", d: "Tri-ocean confluence sunrise spot", cost: 0 },
+          { n: "Sanguthurai Beach", d: "Quiet fishing village beach", cost: 0 },
+          { n: "Vattakottai Beach", d: "Fort ruins beside the sea", cost: 0 },
+        ],
+        temple: [
+          { n: "Kanyakumari Amman Temple", d: "Shakti temple at land's end", cost: 0 },
+          { n: "Suchindram Thanumalayan Temple", d: "Three-deity Dravidian shrine", cost: 0 },
+          { n: "Nagaraja Temple, Nagercoil", d: "Famous snake deity temple", cost: 0 },
+        ],
+        history: [
+          { n: "Vivekananda Rock Memorial", d: "Meditation rock shrine in the sea", cost: 20 },
+          { n: "Thiruvalluvar Statue", d: "133-ft statue of the Tamil poet", cost: 20 },
+          { n: "Gandhi Memorial Mandapam", d: "Built where Gandhi's ashes rested", cost: 0 },
+          { n: "Padmanabhapuram Palace", d: "Largest wooden palace in Asia", cost: 20 },
+        ]
+      },
+      Jaipur: {
+        beach: [{ n: "Sambhar Salt Lake", d: "Largest inland salt lake in India", cost: 0 }],
+        temple: [
+          { n: "Birla Mandir", d: "Stunning white marble temple", cost: 0 },
+          { n: "Govind Dev Ji Temple", d: "Famous Krishna shrine", cost: 0 },
+          { n: "Galta Ji (Monkey Temple)", d: "Ancient pilgrimage complex", cost: 0 },
+          { n: "Khole Ke Hanuman Ji", d: "Beloved Lord Hanuman temple", cost: 0 },
+        ],
+        history: [
+          { n: "Amber Fort", d: "Hilltop Rajput fort palace", cost: 200 },
+          { n: "Hawa Mahal", d: "Palace of Winds – 953 windows", cost: 50 },
+          { n: "City Palace", d: "Royal residence & museum", cost: 200 },
+          { n: "Nahargarh Fort", d: "Panoramic fort overlooking city", cost: 50 },
+          { n: "Jantar Mantar", d: "UNESCO astronomical observatory", cost: 50 },
+          { n: "Jal Mahal", d: "Floating palace in Man Sagar Lake", cost: 0 },
+        ]
+      },
+      Udaipur: {
+        beach: [
+          { n: "Fateh Sagar Lake", d: "Scenic lake with island garden", cost: 0 },
+          { n: "Pichola Lake Cruise", d: "Sunset boat ride past palaces", cost: 400 },
+        ],
+        temple: [
+          { n: "Jagdish Temple", d: "Indo-Aryan temple, 1651 AD", cost: 0 },
+          { n: "Eklingji Temple", d: "108-shrine Shiva complex", cost: 0 },
+          { n: "Nathdwara Temple", d: "Famous Shrinathji pilgrimage", cost: 0 },
+        ],
+        history: [
+          { n: "City Palace", d: "Largest palace complex in Rajasthan", cost: 300 },
+          { n: "Lake Palace (Taj)", d: "Marble palace on lake island", cost: 0 },
+          { n: "Kumbhalgarh Fort", d: "World's 2nd longest wall", cost: 100 },
+          { n: "Sajjangarh (Monsoon Palace)", d: "Hilltop palace at sunset", cost: 80 },
+          { n: "Vintage Car Museum", d: "Maharaja's royal fleet", cost: 250 },
+        ]
+      },
+      Jodhpur: {
+        beach: [{ n: "Kaylana Lake", d: "Scenic lake on city outskirts", cost: 0 }],
+        temple: [
+          { n: "Chamunda Mataji Temple", d: "Hilltop goddess temple in Mehrangarh", cost: 0 },
+          { n: "Osian Temples", d: "8th-century Jain & Hindu temples", cost: 0 },
+          { n: "Mahamandir Temple", d: "83-pillar Shiva shrine", cost: 0 },
+        ],
+        history: [
+          { n: "Mehrangarh Fort", d: "Grandest fort in all of Rajasthan", cost: 200 },
+          { n: "Jaswant Thada", d: "White marble royal cenotaph", cost: 30 },
+          { n: "Umaid Bhawan Palace", d: "Living palace-hotel-museum", cost: 80 },
+          { n: "Clock Tower & Sardar Market", d: "Iconic Blue City bazaar", cost: 0 },
+          { n: "Rao Jodha Desert Park", d: "Rocky terrain & native plants", cost: 100 },
+        ]
+      },
+      Goa: {
+        beach: [
+          { n: "Baga Beach", d: "Vibrant shacks & nightlife", cost: 0 },
+          { n: "Calangute Beach", d: "Queen of Goa's beaches", cost: 0 },
+          { n: "Palolem Beach", d: "Serene crescent-shaped bay", cost: 0 },
+          { n: "Anjuna Beach", d: "Trance, flea market & rocks", cost: 0 },
+          { n: "Vagator Beach", d: "Red-cliff dramatic coastline", cost: 0 },
+          { n: "Cola Beach", d: "Hidden lagoon secret beach", cost: 0 },
+        ],
+        temple: [
+          { n: "Shri Mangueshi Temple", d: "Largest temple, golden tower", cost: 0 },
+          { n: "Shri Shantadurga Temple", d: "Peaceful forest shrine", cost: 0 },
+          { n: "Mahalasa Narayani Temple", d: "Rare Vishnu-form goddess", cost: 0 },
+        ],
+        history: [
+          { n: "Basilica of Bom Jesus", d: "UNESCO – holds St. Francis Xavier's relics", cost: 0 },
+          { n: "Se Cathedral", d: "Largest church in Asia (1619)", cost: 0 },
+          { n: "Chapora Fort", d: "Iconic fort from 'Dil Chahta Hai'", cost: 0 },
+          { n: "Aguada Fort & Lighthouse", d: "17th-century Portuguese sea fort", cost: 0 },
+          { n: "Dudhsagar Falls", d: "4-tier waterfall on Mandovi river", cost: 400 },
+        ]
+      },
+      Mumbai: {
+        beach: [
+          { n: "Marine Drive (Queen's Necklace)", d: "Iconic seafront boulevard", cost: 0 },
+          { n: "Juhu Beach", d: "Bollywood beach – chaat & sunsets", cost: 0 },
+          { n: "Versova Beach", d: "Fishing village cove", cost: 0 },
+          { n: "Manori Beach", d: "Quiet island beach by ferry", cost: 50 },
+        ],
+        temple: [
+          { n: "Siddhivinayak Temple", d: "Mumbai's most beloved Ganesh shrine", cost: 0 },
+          { n: "Mahalakshmi Temple", d: "Goddess shrine at the seaside", cost: 0 },
+          { n: "Walkeshwar Temple", d: "Ancient Shiva shrine, Malabar Hill", cost: 0 },
+          { n: "ISKCON Juhu", d: "Grand Hare Krishna temple", cost: 0 },
+        ],
+        history: [
+          { n: "Gateway of India", d: "Iconic 1924 colonial monument", cost: 0 },
+          { n: "Elephanta Caves", d: "UNESCO 5th-century rock temples", cost: 650 },
+          { n: "Chhatrapati Shivaji Terminus", d: "UNESCO Victorian Gothic railway", cost: 0 },
+          { n: "Dharavi", d: "Asia's largest urban township tour", cost: 400 },
+          { n: "Colaba Causeway", d: "Heritage shopping & café district", cost: 0 },
+        ]
+      },
+      Pondicherry: {
+        beach: [
+          { n: "Promenade Beach", d: "French-colonial promenade by sea", cost: 0 },
+          { n: "Paradise Beach", d: "Secluded boat-access beach", cost: 150 },
+          { n: "Auroville Beach", d: "Serene beach near the township", cost: 0 },
+          { n: "Serenity Beach", d: "Surfing spot & yoga retreats", cost: 0 },
+        ],
+        temple: [
+          { n: "Manakula Vinayagar Temple", d: "Ganesh temple with 40 forms", cost: 0 },
+          { n: "Arulmigu Vedapureeswarar Temple", d: "Ancient Shiva lingam shrine", cost: 0 },
+          { n: "Auroville Matrimandir", d: "Golden meditation sphere", cost: 0 },
+        ],
+        history: [
+          { n: "French Quarter (White Town)", d: "Colonial boulevards & cafés", cost: 0 },
+          { n: "Pondicherry Museum", d: "French & Chola artifacts", cost: 15 },
+          { n: "Aurobindo Ashram", d: "Renowned spiritual community", cost: 0 },
+          { n: "Basilica of the Sacred Heart", d: "French Gothic church, 1908", cost: 0 },
+        ]
+      },
+      Varanasi: {
+        beach: [
+          { n: "Dashashwamedh Ghat", d: "Main ghat – grand Ganga Aarti", cost: 0 },
+          { n: "Assi Ghat", d: "Southern sunrise yoga ghat", cost: 0 },
+          { n: "Manikarnika Ghat", d: "Ancient cremation ghat (sacred)", cost: 0 },
+        ],
+        temple: [
+          { n: "Kashi Vishwanath Temple", d: "One of 12 sacred Jyotirlingas", cost: 0 },
+          { n: "Sankat Mochan Hanuman Temple", d: "Beloved Hanuman shrine", cost: 0 },
+          { n: "Durga Kund Temple", d: "16th-century multi-tiered shrine", cost: 0 },
+          { n: "Tulsi Manas Temple", d: "Ramcharitmanas original site", cost: 0 },
+          { n: "New Vishwanath (BHU Temple)", d: "White marble campus temple", cost: 0 },
+        ],
+        history: [
+          { n: "Sarnath", d: "Where Buddha gave his first sermon", cost: 20 },
+          { n: "Ramnagar Fort", d: "18th-century Maharaja's riverside fort", cost: 15 },
+          { n: "Bharat Kala Bhawan Museum", d: "Ancient art & archaeology", cost: 30 },
+          { n: "Alamgir Mosque", d: "Aurangzeb-era mosque on the ghats", cost: 0 },
+        ]
+      },
+      Agra: {
+        beach: [{ n: "Mehtab Bagh", d: "Garden across Yamuna facing Taj Mahal", cost: 200 }],
+        temple: [
+          { n: "Mankameshwar Temple", d: "Ancient Shiva temple in Agra", cost: 0 },
+          { n: "Kailash Temple", d: "Rock-cut Shiva shrine", cost: 0 },
+        ],
+        history: [
+          { n: "Taj Mahal", d: "One of the 7 Wonders – sunrise visit", cost: 600 },
+          { n: "Agra Fort", d: "UNESCO Mughal red sandstone fort", cost: 550 },
+          { n: "Fatehpur Sikri", d: "UNESCO abandoned Mughal capital", cost: 540 },
+          { n: "Itmad-ud-Daula (Baby Taj)", d: "Exquisite marble pietra dura tomb", cost: 310 },
+          { n: "Akbar's Tomb, Sikandra", d: "Mughal emperor's grand mausoleum", cost: 310 },
+          { n: "Mehtab Bagh Sunset", d: "Taj Mahal mirrored in Yamuna", cost: 200 },
+        ]
+      },
+      Hampi: {
+        beach: [{ n: "Tungabhadra River Coracle Ride", d: "Iconic basket-boat river crossing", cost: 20 }],
+        temple: [
+          { n: "Virupaksha Temple", d: "Living 7th-century Shiva temple", cost: 0 },
+          { n: "Vittala Temple & Stone Chariot", d: "UNESCO musical pillar marvel", cost: 600 },
+          { n: "Hazara Rama Temple", d: "Ramayana-carved royal chapel", cost: 600 },
+          { n: "Achyutaraya Temple", d: "Secluded ancient Vishnu shrine", cost: 600 },
+        ],
+        history: [
+          { n: "Royal Enclosure", d: "Vijayanagara empire palace ruins", cost: 600 },
+          { n: "Elephant Stables", d: "11-domed medieval elephant house", cost: 600 },
+          { n: "Lotus Mahal", d: "Ornate Indo-Islamic pavilion", cost: 600 },
+          { n: "Matanga Hill Sunrise", d: "Panoramic view over Hampi ruins", cost: 0 },
+        ]
+      },
+      Mysore: {
+        beach: [{ n: "Kabini Backwaters", d: "Serene forest reservoir & wildlife", cost: 500 }],
+        temple: [
+          { n: "Chamundeshwari Temple", d: "Goddess temple on Chamundi Hill", cost: 0 },
+          { n: "St. Philomena's Cathedral", d: "Neo-Gothic twin-spire church", cost: 0 },
+          { n: "Srirangapatna Ranganathaswamy", d: "Island Vishnu temple", cost: 0 },
+        ],
+        history: [
+          { n: "Mysore Palace", d: "Illuminated Indo-Saracenic palace", cost: 100 },
+          { n: "Brindavan Gardens", d: "Musical fountain Cauvery dam gardens", cost: 30 },
+          { n: "Tipu Sultan's Summer Palace", d: "Teak-carved Mughal retreat", cost: 15 },
+          { n: "Rail Museum", d: "Heritage locomotives & royal carriages", cost: 30 },
+          { n: "Chamundi Hill", d: "18m Nandi bull carved from rock", cost: 0 },
+        ]
+      },
+      Delhi: {
+        beach: [{ n: "Yamuna Biodiversity Park", d: "Riverfront nature trails", cost: 0 }],
+        temple: [
+          { n: "Lotus Temple", d: "Bahá'í marble petal architecture", cost: 0 },
+          { n: "Akshardham Temple", d: "World's largest Hindu temple complex", cost: 0 },
+          { n: "Birla Mandir (Laxminarayan)", d: "White marble Hindu shrine", cost: 0 },
+          { n: "Jama Masjid", d: "India's largest mosque (1656)", cost: 0 },
+          { n: "Gurudwara Bangla Sahib", d: "Golden Sikh shrine with sarovar", cost: 0 },
+        ],
+        history: [
+          { n: "Red Fort", d: "UNESCO Mughal fort (1648)", cost: 50 },
+          { n: "Qutub Minar", d: "UNESCO 13th-century 73m minaret", cost: 30 },
+          { n: "Humayun's Tomb", d: "UNESCO – prototype for Taj Mahal", cost: 30 },
+          { n: "India Gate", d: "War memorial on Rajpath", cost: 0 },
+          { n: "National Museum", d: "5000 years of India's civilizations", cost: 20 },
+          { n: "Chandni Chowk", d: "Oldest marketplace in Mughal Delhi", cost: 0 },
+        ]
+      },
+      Manali: {
+        beach: [
+          { n: "Solang Valley", d: "Paragliding & snow sports meadow", cost: 500 },
+          { n: "Beas River Banks", d: "Riverside boulders & camping", cost: 0 },
+          { n: "Rohtang Pass", d: "Snow-capped Himalayan high pass", cost: 550 },
+        ],
+        temple: [
+          { n: "Hadimba Devi Temple", d: "4-tiered pagoda temple in deodar forest", cost: 0 },
+          { n: "Manu Temple", d: "Ancient temple of Manu, riverside", cost: 0 },
+          { n: "Gayatri Temple", d: "Hilltop sunrise temple view", cost: 0 },
+        ],
+        history: [
+          { n: "Old Manali Village", d: "Traditional Himachali culture walk", cost: 0 },
+          { n: "Naggar Castle", d: "Stone & wood medieval hill fort", cost: 0 },
+          { n: "Nicholas Roerich Art Gallery", d: "Himalayan art museum", cost: 50 },
+          { n: "Great Himalayan National Park", d: "UNESCO biodiversity sanctuary", cost: 200 },
+        ]
+      },
+      Darjeeling: {
+        beach: [
+          { n: "Tiger Hill Sunrise", d: "Kangchenjunga golden sunrise view", cost: 0 },
+          { n: "Mirik Lake", d: "Boating on serene hill lake", cost: 80 },
+        ],
+        temple: [
+          { n: "Ghoom Monastery (Yiga Choeling)", d: "Oldest Tibetan Buddhist monastery", cost: 0 },
+          { n: "Druk Sangag Choeling Monastery", d: "Modern hilltop Buddhist complex", cost: 0 },
+          { n: "Mahakal Temple", d: "Famous Shiva temple on Observatory Hill", cost: 0 },
+        ],
+        history: [
+          { n: "Darjeeling Himalayan Railway", d: "UNESCO toy train through tea gardens", cost: 1400 },
+          { n: "Batasia Loop", d: "Spiral rail loop with Garden of Eden", cost: 0 },
+          { n: "Padmaja Naidu Himalayan Zoological Park", d: "Red panda & snow leopard zoo", cost: 100 },
+          { n: "Tea Garden Walk (Happy Valley)", d: "Walk through the iconic tea estates", cost: 50 },
+          { n: "Himalayan Mountaineering Institute", d: "Tenzing Norgay museum", cost: 100 },
+        ]
+      }
+    };
+
+    /* ── KB EXTENSIONS — add adventure/nature/food to remaining cities ──── */
+    const ext = {
+      Madurai: {
+        adventure: [{ n: "Meghamalai Hill Drive", d: "Off-road jeep ride through tea hills", cost: 300 }, { n: "Bull Surfing Festival", d: "Traditional jallikattu culture", cost: 0 }, { n: "Rock Climbing at Samanar Hills", d: "Boulder & Jain cave trek", cost: 100 }],
+        nature: [{ n: "Vaigai River Walk", d: "Serene riverwalk at sunset", cost: 0 }, { n: "Kodaikanal Day Trip", d: "Hill station 3h away", cost: 200 }, { n: "Cumbum Valley Vineyards", d: "Grape farms & valley views", cost: 100 }],
+        food: [{ n: "Jigarthanda at Famous Jil Jil", d: "Iconic Madurai cold dessert drink", cost: 50 }, { n: "Amma Mess Chettinad Meals", d: "Fiery Chettinad non-veg thali", cost: 100 }, { n: "Konar Mess Mutton Kuzhambu", d: "Legendary mutton curry", cost: 120 }]
+      },
+      Ooty: {
+        adventure: [{ n: "Mountain Biking Downhill", d: "Downhill trails through tea estates", cost: 400 }, { n: "Pine Forest Zip-lining", d: "Fly over pine canopy", cost: 350 }, { n: "Rappelling at Dolphin's Nose", d: "Cliff descent near Coonoor", cost: 500 }],
+        nature: [{ n: "Mudumalai Tiger Reserve", d: "Jungle safari & elephant spotting", cost: 250 }, { n: "Avalanche Lake Trek", d: "Shola forest hike to pristine lake", cost: 100 }, { n: "Doddabetta Peak", d: "Highest point in Nilgiris", cost: 0 }],
+        food: [{ n: "Ooty Chocolate Factory Tasting", d: "Fresh artisan chocolate samples", cost: 50 }, { n: "Adderley Tea House", d: "Heritage Nilgiri tea tasting", cost: 100 }, { n: "Varkey Bakery Treats", d: "Traditional hill-station puff pastries", cost: 30 }]
+      },
+      Rameswaram: {
+        adventure: [{ n: "Glass-Bottom Boat Ride", d: "View coral reefs through glass hull", cost: 300 }, { n: "Cycling to Dhanushkodi", d: "21km ride to ghost-town tip", cost: 100 }, { n: "Snorkelling at Krusadai Island", d: "Marine bio reserve (permit)", cost: 500 }],
+        nature: [{ n: "Gulf of Mannar Biosphere", d: "UNESCO marine biodiversity zone", cost: 0 }, { n: "Krusadai Island Corals", d: "Rare sea cucumber & coral reefs", cost: 400 }, { n: "Sunrise at Agni Theertham", d: "Holy sunrise beach ritual", cost: 0 }],
+        food: [{ n: "Rameswaram Crab Curry", d: "Fresh catch seafood by the sea", cost: 150 }, { n: "Appam & Fish Curry Stalls", d: "Tamil coastal breakfast", cost: 60 }, { n: "Temple Prasadam Thali", d: "Vegetarian anna-dhanam feast", cost: 0 }]
+      },
+      Kanyakumari: {
+        adventure: [{ n: "Thirparappu Waterfall Trek", d: "Jungle walk to 50ft falls", cost: 20 }, { n: "Sunset & Sunrise Marathon", d: "Tri-ocean confluence experience", cost: 0 }, { n: "Boat Ride to Vivekananda Rock", d: "Ferry across turbulent sea", cost: 50 }],
+        nature: [{ n: "Muthukuzhivayal Grasslands", d: "Rolling Western Ghat meadows", cost: 0 }, { n: "Pechiparai Dam & Reserve", d: "Green reservoir trail", cost: 0 }, { n: "Wax Museum & Sculpture Garden", d: "Miniature art amidst gardens", cost: 50 }],
+        food: [{ n: "Nagercoil Banana Chips Trail", d: "Kerala-style banana snacks", cost: 30 }, { n: "Fresh Fish Fry at Shore Market", d: "Catch-of-the-day by the sea", cost: 120 }, { n: "Kozhukattai & Filter Coffee", d: "Tamil sweet dumpling breakfast", cost: 40 }]
+      },
+      Jaipur: {
+        adventure: [{ n: "Hot Air Balloon Safari", d: "Aerial view of Amber Fort & hills", cost: 10000 }, { n: "Elephant Safari at Elefantastic", d: "Ethical elephant interaction", cost: 3500 }, { n: "Nahargarh Night Trek", d: "Moonlit hike to the hilltop fort", cost: 200 }],
+        nature: [{ n: "Jhalana Leopard Safari", d: "Urban leopard reserve jeep ride", cost: 1600 }, { n: "Sisodia Rani Garden", d: "Mughal-style tiered royal garden", cost: 50 }, { n: "Man Sagar Lake Birdwatching", d: "Migratory birds around Jal Mahal", cost: 0 }],
+        food: [{ n: "LMB Dal Baati Churma", d: "Iconic Rajasthani thali at Laxmi Mishthan", cost: 400 }, { n: "Chokhi Dhani Village Dinner", d: "Rajasthani cultural dinner experience", cost: 800 }, { n: "Johari Bazaar Lassi & Kachori", d: "Famous street snack trail", cost: 100 }]
+      },
+      Udaipur: {
+        adventure: [{ n: "Pichola Lake Kayaking", d: "Paddle around palaces at dawn", cost: 500 }, { n: "Zip-lining at Kumbhalgarh", d: "Fort-to-fort zip line", cost: 600 }, { n: "Horseback Countryside Ride", d: "Ride through Aravalli villages", cost: 1200 }],
+        nature: [{ n: "Sajjangarh Wildlife Sanctuary", d: "Forest walk below Monsoon Palace", cost: 50 }, { n: "Badi Lake Sunset", d: "Quiet lake with Aravalli backdrop", cost: 0 }, { n: "Shilpgram Rural Arts Village", d: "Live artisan & nature compound", cost: 50 }],
+        food: [{ n: "Natraj Dining Hall Thali", d: "Traditional Mewari veg thali", cost: 200 }, { n: "Ambrai Lakeside Dinner", d: "Fine dining facing City Palace", cost: 1500 }, { n: "Hathi Pol Street Food", d: "Kachori, lassi & mirchi bada trail", cost: 100 }]
+      },
+      Jodhpur: {
+        adventure: [{ n: "Desert Camel Safari", d: "Ride across Thar desert dunes", cost: 1000 }, { n: "Zip-line at Mehrangarh", d: "Flying Fox zip across the fort", cost: 1200 }, { n: "Village Jeep Safari", d: "Bishnoi tribal village & wildlife", cost: 800 }],
+        nature: [{ n: "Kaylana Lake Sunset", d: "Scenic picnic lake at dusk", cost: 0 }, { n: "Rao Jodha Desert Rock Park", d: "Native desert flora restoration", cost: 100 }, { n: "Mandore Garden", d: "Royal cenotaphs in lush park", cost: 0 }],
+        food: [{ n: "Shahi Samosa at Janta Sweet Home", d: "Giant flaky potato samosa", cost: 30 }, { n: "Mirchi Bada & Mawa Kachori", d: "Iconic Jodhpuri spicy snacks", cost: 80 }, { n: "Gypsy Thali at On The Rocks", d: "Modern Rajasthani feast", cost: 450 }]
+      },
+      Goa: {
+        adventure: [{ n: "Scuba Diving at Grande Island", d: "Coral reef underwater dive", cost: 3500 }, { n: "Parasailing at Calangute", d: "Fly high above the beach", cost: 1200 }, { n: "White Water Rafting (Mhadei)", d: "Monsoon river rapids", cost: 1500 }, { n: "Bungee Jumping at Anjuna", d: "55m jump over palm trees", cost: 2500 }],
+        nature: [{ n: "Bhagwan Mahavir Wildlife", d: "Mollem jungle & black panther zone", cost: 50 }, { n: "Salim Ali Bird Sanctuary", d: "Mangrove birding on Mandovi", cost: 10 }, { n: "Spice Plantation Tour", d: "Organic spice farm with lunch", cost: 400 }, { n: "Butterfly Conservatory", d: "Tropical butterfly park in Ponda", cost: 50 }],
+        food: [{ n: "Fish Thali at Ritz Classic", d: "Goan fish curry rice & fried fish", cost: 250 }, { n: "Bebinca at Pastelaria Boutique", d: "Iconic 16-layer Goan dessert", cost: 100 }, { n: "Feni Tasting at Cashew Farm", d: "Goa's traditional spirit tour", cost: 200 }, { n: "Mapusa Friday Market Food", d: "Local produce & Goan sausages", cost: 150 }]
+      },
+      Mumbai: {
+        adventure: [{ n: "Flyboarding at Juhu", d: "JetPack water sport off Juhu pier", cost: 3000 }, { n: "Paragliding at Kamshet (2h away)", d: "Soar over Sahyadri hills", cost: 2500 }, { n: "Sailing at Gateway of India", d: "J24 yacht sailing experience", cost: 1500 }],
+        nature: [{ n: "Sanjay Gandhi National Park", d: "Leopard safari & Kanheri caves", cost: 50 }, { n: "Sewri Flamingo Point", d: "Thousands of flamingos Dec-May", cost: 0 }, { n: "Elephanta Caves by Ferry", d: "Island nature + heritage combo", cost: 650 }],
+        food: [{ n: "Vada Pav at Ashok Vada Pav", d: "Mumbai's iconic street burger", cost: 20 }, { n: "Mohammed Ali Road Night Food", d: "Kebabs, nihari & malpua", cost: 300 }, { n: "SoBo Café Trail (Colaba-Bandra)", d: "Irani cafés to modern bistros", cost: 500 }, { n: "Chowpatty Bhel & Pav Bhaji", d: "Beachside street-food festival", cost: 100 }]
+      },
+      Pondicherry: {
+        adventure: [{ n: "Scuba Diving at Temple Reef", d: "Underwater coral dive", cost: 4000 }, { n: "Surfing at Serenity Beach", d: "Wave-riding lessons", cost: 600 }, { n: "Kayaking in Backwaters", d: "Mangrove paddle trail", cost: 400 }],
+        nature: [{ n: "Auroville Forest Walk", d: "Reforestation miracle biodiversity", cost: 0 }, { n: "Ousteri Lake Bird Sanctuary", d: "Migratory flamingo wetland", cost: 0 }, { n: "Botanical Garden (1826)", d: "French-era tropical gardens", cost: 10 }],
+        food: [{ n: "Le Café Promenade Croissants", d: "French bakery on the sea", cost: 150 }, { n: "Auroville Bakery Organic Bread", d: "Wood-fired artisan breads", cost: 100 }, { n: "Sri Aurobindo Ashram Dining", d: "Simple vegetarian community meal", cost: 30 }, { n: "Crepe Stalls in White Town", d: "French crêpes & galettes", cost: 200 }]
+      },
+      Varanasi: {
+        adventure: [{ n: "Morning Boat Ride on Ganga", d: "Dawn boat ride past 84 ghats", cost: 200 }, { n: "Paragliding over the Ganges", d: "Aerial view of ghats & temples", cost: 2500 }, { n: "Cycling through Old Varanasi", d: "Guided lane-by-lane bike tour", cost: 300 }],
+        nature: [{ n: "Ramnagar Fort Riverbank", d: "Sunset nature walk on Ganga banks", cost: 15 }, { n: "Chandraprabha Wildlife Sanctuary", d: "Waterfalls & forest (70km away)", cost: 50 }, { n: "Sarnath Deer Park", d: "Where Buddha walked – serene grove", cost: 0 }],
+        food: [{ n: "Kachori Gali Breakfast", d: "Legendary subzi-kachori lane", cost: 30 }, { n: "Blue Lassi Shop", d: "Cult-favourite thick creamy lassi", cost: 50 }, { n: "Banarasi Paan at Lanka", d: "Iconic betel leaf after-dinner", cost: 20 }, { n: "Tamatar Chaat at Godowlia", d: "Tangy tomato chaat street stall", cost: 30 }]
+      },
+      Agra: {
+        adventure: [{ n: "Balloon Ride over Taj", d: "Hot air balloon sunrise flight", cost: 5000 }, { n: "Quad Biking on Yamuna Banks", d: "ATV ride near the river", cost: 800 }, { n: "Cycling Tour of Mughal Monuments", d: "Guided heritage bike ride", cost: 400 }],
+        nature: [{ n: "Mehtab Bagh Garden", d: "Sunset garden facing the Taj", cost: 200 }, { n: "Sur Sarovar Bird Sanctuary", d: "Wetland birding near Agra", cost: 30 }, { n: "Yamuna Riverfront Walk", d: "Peaceful riverside trail", cost: 0 }],
+        food: [{ n: "Petha at Panchhi Petha", d: "Agra's iconic sweet (since 1950)", cost: 100 }, { n: "Mughlai Paratha at Deviram", d: "Stuffed layered flatbread", cost: 80 }, { n: "Bedai & Jalebi at Jalma", d: "Classic breakfast combo", cost: 50 }, { n: "Rooftop Dinner facing Taj", d: "Dine with Taj Mahal view", cost: 1000 }]
+      },
+      Hampi: {
+        adventure: [{ n: "Boulder Climbing", d: "World-class bouldering on granite", cost: 300 }, { n: "Coracle River Crossing", d: "Basket-boat ride on Tungabhadra", cost: 50 }, { n: "Sunrise Trek to Matanga Hill", d: "Panoramic 360° of ruins", cost: 0 }],
+        nature: [{ n: "Tungabhadra Dam Garden", d: "Musical fountain & river reserve", cost: 20 }, { n: "Anjaneya Hill Trail", d: "Monkey-filled hilltop at sunset", cost: 0 }, { n: "Banana Plantation Walk", d: "Lush green farms along the river", cost: 0 }],
+        food: [{ n: "Mango Tree Restaurant", d: "Riverside hippie café on boulders", cost: 200 }, { n: "Laughing Buddha Café", d: "Israeli-Indian fusion on island", cost: 250 }, { n: "Thali at Udupi Krishna Bhavan", d: "Authentic Karnataka veg meals", cost: 60 }]
+      },
+      Mysore: {
+        adventure: [{ n: "Dukh Bhanjana Cycling Route", d: "Heritage cycle tour of palaces", cost: 200 }, { n: "Bungee at Gravity Zone", d: "Adventure park near Mysore", cost: 1000 }, { n: "Kabini Jungle Safari", d: "Tiger & elephant jeep safari", cost: 1500 }],
+        nature: [{ n: "Ranganathittu Bird Sanctuary", d: "River island birding", cost: 50 }, { n: "Chamundi Hill Nature Walk", d: "Downhill 1000-step stone trail", cost: 0 }, { n: "KRS Brindavan Gardens Fountain", d: "Musical fountain at dusk", cost: 30 }],
+        food: [{ n: "Mylari Dosa", d: "Iconic ghee-drenched Mysore dosa", cost: 40 }, { n: "Guru Sweet Mart Mysore Pak", d: "The original ghee dessert block", cost: 80 }, { n: "RRR Restaurant Non-Veg Thali", d: "Legendary Karnataka mutton meals", cost: 200 }]
+      },
+      Delhi: {
+        adventure: [{ n: "Flyover Dinner at Fly Dining", d: "Dine suspended 50m in the air", cost: 2500 }, { n: "Karting at Smaaash", d: "Indoor go-kart racing", cost: 600 }, { n: "Segway Tour of Rajpath", d: "Ride past India Gate on segway", cost: 500 }],
+        nature: [{ n: "Lodhi Garden Heritage Walk", d: "Mughal-era garden & tombs", cost: 0 }, { n: "Yamuna Biodiversity Park", d: "Riverfront nature trails", cost: 0 }, { n: "Hauz Khas Complex & Lake", d: "Medieval reservoir & deer park", cost: 0 }],
+        food: [{ n: "Paranthe Wali Gali", d: "200-yr-old stuffed-paratha lane", cost: 100 }, { n: "Karim's Mughlai Feast", d: "Legendary Mughal-era non-veg since 1913", cost: 400 }, { n: "Dilli Haat Multicuisine", d: "Crafts village with pan-India food", cost: 200 }, { n: "Old Delhi Chaat Trail", d: "Golgappa, aloo tikki & dahi bhalla walk", cost: 100 }]
+      },
+      Manali: {
+        adventure: [{ n: "Solang Valley Paragliding", d: "Fly over snow-capped mountains", cost: 1500 }, { n: "River Rafting on Beas", d: "Grade II-III rapids", cost: 500 }, { n: "Rohtang Pass Snow Biking", d: "ATV ride on snow", cost: 800 }, { n: "Trekking to Jogini Waterfall", d: "2hr forest trail to cascade", cost: 0 }],
+        nature: [{ n: "Great Himalayan National Park", d: "UNESCO biodiversity paradise", cost: 200 }, { n: "Jana Waterfall", d: "Hidden waterfall in pine forest", cost: 0 }, { n: "Van Vihar National Park", d: "Deodar forest & lake inside city", cost: 10 }],
+        food: [{ n: "Sidu & Siddu at Drifters Inn", d: "Traditional Himachali steamed bread", cost: 150 }, { n: "Rainbow Café Trout Fish", d: "Fresh river trout grilled", cost: 300 }, { n: "Johnson Café Hot Chocolate", d: "Mountain-town comfort drink", cost: 100 }]
+      },
+      Darjeeling: {
+        adventure: [{ n: "River Rafting on Teesta", d: "Class IV rapids near Kalimpong", cost: 1200 }, { n: "Paragliding at Gangtok View", d: "Fly over tea gardens", cost: 2000 }, { n: "Trek to Sandakphu", d: "Highest peak in West Bengal", cost: 500 }],
+        nature: [{ n: "Rock Garden & Waterfall", d: "Tiered garden with cascading stream", cost: 50 }, { n: "Peace Pagoda at Nipponzan", d: "Japanese-style stupa in forest", cost: 0 }, { n: "Neora Valley National Park", d: "Red panda habitat jungle walk", cost: 150 }],
+        food: [{ n: "Keventer's Bacon & Egg Breakfast", d: "Heritage British-era café", cost: 200 }, { n: "Glenary's Bakery & Cakes", d: "Colonial-era pastries since 1935", cost: 150 }, { n: "Darjeeling Tea Tasting at Nathmulls", d: "Premium first-flush tea experience", cost: 100 }]
+      }
+    };
+    /* Merge extensions into KB */
+    Object.keys(ext).forEach(city => {
+      if (KB[city]) Object.assign(KB[city], ext[city]);
+    });
+
+    /* ── NEW CITIES ─────────────────────────────────────────────────────── */
+    KB.Coorg = {
+      beach: [{ n: "Abbey Falls Pool", d: "Cascade pool in coffee estates", cost: 15 }, { n: "Harangi Reservoir", d: "Backwater picnic spot", cost: 0 }],
+      temple: [{ n: "Omkareshwara Temple", d: "Islamic-Gothic style Shiva shrine", cost: 0 }, { n: "Talacauvery Temple", d: "Source of River Cauvery", cost: 0 }, { n: "Bhagandeshwara Temple", d: "Ancient riverside Shiva temple", cost: 0 }],
+      history: [{ n: "Madikeri Fort", d: "Tipu Sultan's hilltop citadel", cost: 0 }, { n: "Nalknad Palace", d: "Haleri dynasty hunting lodge", cost: 0 }, { n: "Raja's Seat", d: "Royal sunset viewpoint", cost: 0 }],
+      adventure: [{ n: "White Water Rafting (Barapole)", d: "Class III-IV rapids", cost: 1200 }, { n: "Trekking to Tadiandamol Peak", d: "Highest peak in Coorg", cost: 100 }, { n: "Zip-line at Camp Coorg", d: "Adventure camp in coffee estate", cost: 800 }],
+      nature: [{ n: "Dubare Elephant Camp", d: "Bathe & feed elephants at river", cost: 100 }, { n: "Nagarhole Tiger Reserve", d: "Jungle jeep safari", cost: 250 }, { n: "Coffee Plantation Walk", d: "Learn the bean-to-brew process", cost: 50 }],
+      food: [{ n: "Pandi Curry (Pork Curry)", d: "Iconic Kodava slow-cooked pork", cost: 200 }, { n: "Akki Roti & Bamboo Shoot Curry", d: "Traditional Coorgi breakfast", cost: 80 }, { n: "Filter Coffee at Estate Bungalow", d: "Plantation-fresh brewed coffee", cost: 30 }]
+    };
+    KB.Alleppey = {
+      beach: [{ n: "Alappuzha Beach & Pier", d: "Historic sea bridge & lighthouse", cost: 0 }, { n: "Marari Beach", d: "Quiet palm-fringed golden sand", cost: 0 }, { n: "Arthunkal Beach", d: "Fishing village beach & church", cost: 0 }],
+      temple: [{ n: "Ambalapuzha Krishna Temple", d: "Famous for divine palpayasam", cost: 0 }, { n: "Mullakkal Bhagavathy Temple", d: "Grand annual temple festival", cost: 0 }, { n: "Chettikulangara Devi Temple", d: "Unique Kuthiyottam ritual", cost: 0 }],
+      history: [{ n: "Krishnapuram Palace", d: "18th-century Travancore heritage", cost: 10 }, { n: "Revi Karunakaran Museum", d: "Antique & crystal collection", cost: 200 }, { n: "Kuttanad Below-Sea-Level Farm", d: "World's only below-sea-level farming", cost: 0 }],
+      adventure: [{ n: "Houseboat Overnight Stay", d: "Float on Kerala backwaters", cost: 5000 }, { n: "Kayaking in Backwaters", d: "Paddle through canal villages", cost: 800 }, { n: "Canoe Village Tour", d: "Country boat through narrow canals", cost: 300 }],
+      nature: [{ n: "Vembanad Lake", d: "Largest lake in Kerala – birdwatching", cost: 0 }, { n: "Pathiramanal Island", d: "Migratory bird island in lake", cost: 100 }, { n: "Punnamada Backwaters", d: "Nehru Trophy boat race waters", cost: 0 }],
+      food: [{ n: "Kerala Sadya Banana Leaf Meal", d: "28-course vegetarian feast", cost: 200 }, { n: "Karimeen Pollichathu", d: "Iconic pearl-spot fish in banana leaf", cost: 300 }, { n: "Toddy Shop Fish Fry", d: "Backwater-style fried fish & tapioca", cost: 150 }]
+    };
+    KB.Shimla = {
+      beach: [{ n: "Tattapani Hot Springs", d: "Natural warm river springs", cost: 0 }, { n: "Chail Cricket Ground", d: "World's highest cricket pitch", cost: 0 }],
+      temple: [{ n: "Jakhoo Temple", d: "Hanuman temple on highest peak", cost: 0 }, { n: "Tara Devi Temple", d: "Forested hilltop goddess shrine", cost: 0 }, { n: "Sankat Mochan Temple", d: "Panoramic Himalayan view temple", cost: 0 }],
+      history: [{ n: "Viceregal Lodge", d: "Scottish baron-style British HQ", cost: 50 }, { n: "Christ Church", d: "2nd oldest church in North India", cost: 0 }, { n: "Gaiety Heritage Theatre", d: "Victorian Gothic theatre (1887)", cost: 0 }, { n: "Scandal Point", d: "Historic British-era promenade", cost: 0 }],
+      adventure: [{ n: "Ice Skating at Rink", d: "Asia's only natural ice rink", cost: 200 }, { n: "Trekking Shimla to Kufri", d: "Pine forest mountain trail", cost: 0 }, { n: "Horse Riding at Kufri", d: "Pony ride through apple orchards", cost: 300 }],
+      nature: [{ n: "Chadwick Falls", d: "Waterfall inside dense deodar forest", cost: 0 }, { n: "Glen Forest Walk", d: "Victorian-era nature trail", cost: 0 }, { n: "Annandale (Nature Park)", d: "Flat valley amidst mountains", cost: 0 }],
+      food: [{ n: "Sharma Sweets Shimla Style Chana", d: "Famous spicy chickpea bowl", cost: 30 }, { n: "Baljees Restaurant Est. 1930", d: "Heritage café – try the plum cake", cost: 200 }, { n: "The Mall Road Momos Trail", d: "Tibetan dumpling street food", cost: 80 }]
+    };
+    KB.Kolkata = {
+      beach: [{ n: "Princep Ghat", d: "Hooghly riverside colonial promenade", cost: 0 }, { n: "Digha Beach (3h away)", d: "Popular Bay of Bengal beach town", cost: 0 }],
+      temple: [{ n: "Dakshineswar Kali Temple", d: "Ramakrishna's divine abode", cost: 0 }, { n: "Belur Math", d: "Swami Vivekananda's headquarters", cost: 0 }, { n: "Kalighat Kali Temple", d: "Ancient Shakti Peeth", cost: 0 }, { n: "Birla Mandir (Kolkata)", d: "White marble Radha-Krishna temple", cost: 0 }],
+      history: [{ n: "Victoria Memorial", d: "Marble Mughal-British museum palace", cost: 30 }, { n: "Howrah Bridge", d: "Iconic cantilever bridge (1943)", cost: 0 }, { n: "Indian Museum (1814)", d: "Oldest & largest museum in India", cost: 50 }, { n: "Marble Palace Mansion", d: "Mullik family art-filled palace", cost: 0 }],
+      adventure: [{ n: "Sundarban Day Trip", d: "Mangrove jungle & Bengal tiger zone", cost: 1500 }, { n: "Hooghly River Cruise", d: "Sunset cruise past landmarks", cost: 300 }, { n: "Eco Park Cycling", d: "7-island eco-leisure complex on lake", cost: 50 }],
+      nature: [{ n: "Botanical Garden (240yr old)", d: "Great Banyan Tree – world's widest", cost: 10 }, { n: "Eco Park Wetlands", d: "Urban wetland & butterfly garden", cost: 20 }, { n: "Rabindra Sarobar Lake", d: "Serene lake & jogging zone", cost: 0 }],
+      food: [{ n: "Arsalan Biryani", d: "Legendary Kolkata-style mutton biryani", cost: 250 }, { n: "Flurys on Park Street", d: "Iconic 1927 European café & pastries", cost: 300 }, { n: "Dacres Lane Street Food", d: "Office-goer chowmein & Mughlai rolls", cost: 50 }, { n: "Balaram Mullick Rosogolla", d: "Original Bengali rosogolla & sandesh", cost: 80 }]
+    };
+    KB.Hyderabad = {
+      beach: [{ n: "Hussain Sagar Lake", d: "Heart-shaped lake with Buddha statue", cost: 50 }, { n: "Durgam Cheruvu", d: "Secret rock lake in Hi-Tech City", cost: 0 }],
+      temple: [{ n: "Birla Mandir", d: "White marble hilltop Venkateshwara shrine", cost: 0 }, { n: "Chilkur Balaji (Visa Temple)", d: "Famous 'Visa God' temple", cost: 0 }, { n: "Jagannath Temple Banjara Hills", d: "Odisha-style chariot temple", cost: 0 }],
+      history: [{ n: "Charminar", d: "Iconic 1591 four-minaret monument", cost: 0 }, { n: "Golconda Fort", d: "Diamond-era medieval fortress", cost: 25 }, { n: "Qutb Shahi Tombs", d: "Grand sultan mausoleums in garden", cost: 20 }, { n: "Salar Jung Museum", d: "One-man art collection – 40,000 pieces", cost: 20 }],
+      adventure: [{ n: "Bouldering at Khajaguda", d: "Granite rock climbing at sunset", cost: 0 }, { n: "Paintball at Deccan Arena", d: "Outdoor combat adventure", cost: 500 }, { n: "Microlight Flying", d: "Open-cockpit flight over Hyderabad", cost: 2500 }],
+      nature: [{ n: "KBR National Park", d: "Urban forest with peacocks & deer", cost: 0 }, { n: "Osman Sagar Lake", d: "Nizam-era reservoir & picnic spot", cost: 0 }, { n: "Shamirpet Lake & Deer Park", d: "Serene lake with heronry", cost: 0 }],
+      food: [{ n: "Biryani at Paradise Secunderabad", d: "World-famous Hyderabadi dum biryani", cost: 250 }, { n: "Haleem at Pista House", d: "Slow-cooked Ramadan specialty", cost: 100 }, { n: "Irani Chai & Osmania Biscuit", d: "Hyderabad's iconic tea tradition", cost: 30 }, { n: "Double Ka Meetha at Shah Ghouse", d: "Royal bread pudding dessert", cost: 60 }]
+    };
+
+
+    function getBudgetTier(b) {
+      if (b < 4000) return { tier: 'Low', emoji: '🟢', color: 'var(--grn)', pct: 25, tip: 'Budget travel – prefer free/low-cost attractions, street food & budget stays.' };
+      if (b < 12000) return { tier: 'Medium', emoji: '🟡', color: 'var(--acc)', pct: 55, tip: 'Mid-range travel – comfortable hotels, auto/cab transport, good restaurants.' };
+      return { tier: 'High', emoji: '🔴', color: 'var(--pri)', pct: 92, tip: 'Premium travel – luxury hotels, private tours, fine dining & curated experiences.' };
+    }
+
+    /* live budget tier indicator */
+    document.getElementById('budget').addEventListener('input', function () {
+      const t = getBudgetTier(+this.value || 0);
+      document.getElementById('tier-label').textContent = t.tier;
+      const f = document.getElementById('tier-fill');
+      f.style.width = t.pct + '%';
+      f.style.background = t.color;
+    });
+
+    /* ── [3] RULE ENGINE ────────────────────────────────────────────────── */
+    function ruleEngine(cityData, interest, days, budget, tierInfo) {
+      const rules = [];
+      // Rule 1-6: interest selection
+      const ruleMap = { beach: 'RULE 1', temple: 'RULE 2', history: 'RULE 3', adventure: 'RULE 4', nature: 'RULE 5', food: 'RULE 6' };
+      let places = [];
+      if (cityData[interest] && cityData[interest].length) {
+        places = [...cityData[interest]];
+        rules.push({ l: ruleMap[interest], d: `interest = ${interest}  →  fetch ${interest} places from KB` });
+      }
+      if (!places.length) {
+        const all = Object.values(cityData).flat();
+        places = all.slice(0, 10);
+        rules.push({ l: 'RULE 7', d: 'No exact category match  →  blend all available places' });
+      }
+      // Rule 5: budget filter – exclude places whose cost exceeds daily budget/5
+      const perAttrBudget = Math.floor(budget / 5);
+      const affordable = places.filter(p => p.cost <= perAttrBudget);
+      const expensive = places.filter(p => p.cost > perAttrBudget);
+      if (expensive.length && affordable.length < places.length) {
+        rules.push({ l: 'RULE 5', d: `Budget ₹${budget} (${tierInfo.tier})  →  prioritise ${affordable.length} affordable attractions` });
+        places = [...affordable, ...expensive]; // put affordable first
+      } else {
+        rules.push({ l: 'RULE 5', d: `Budget ₹${budget} (${tierInfo.tier})  →  all ${places.length} attractions within range` });
+      }
+      // Rule 6: pad if short
+      const extras = [
+        { n: 'Local Street Food Tour', d: 'Authentic regional cuisine trail', isTip: true, cost: 200 },
+        { n: 'Souvenir Shopping', d: 'Local handicrafts & keepsakes', isTip: true, cost: 300 },
+        { n: 'Sunset Viewpoint', d: 'Golden-hour scenery', isTip: true, cost: 0 },
+        { n: 'Photography Walk', d: 'Capture the city through your lens', isTip: true, cost: 0 },
+        { n: 'Cultural Heritage Walk', d: 'Guided neighbourhood walk', isTip: true, cost: 300 },
+        { n: 'Boat / Coracle Ride', d: 'Local waterway experience', isTip: true, cost: 200 },
+      ];
+      const needed = days * 2;
+      if (places.length < needed) {
+        const pad = extras.slice(0, needed - places.length);
+        places = [...places, ...pad];
+        rules.push({ l: 'RULE 6', d: `Places < required  →  augment with ${pad.length} local experience(s)` });
+      }
+      rules.push({ l: 'RULE 7', d: `Distribute ${places.length} activities across ${days} day(s)  →  invoke planning agent` });
+      return { places, rules };
+    }
+
+    /* ── [4] PLANNING AGENT ─────────────────────────────────────────────── */
+    function planningAgent(places, days, tierInfo) {
+      const schedule = Array.from({ length: days }, (_, i) => ({ day: i + 1, items: [] }));
+      // round-robin distribution
+      places.forEach((p, i) => schedule[i % days].items.push(p));
+      // evening activity injection
+      const eve = [
+        { n: 'Dinner at Local Restaurant', d: 'Taste authentic regional flavours', isTip: true, cost: 400 },
+        { n: 'Evening Market Walk', d: 'Night bazaar & local street vibes', isTip: true, cost: 150 },
+        { n: 'Cultural Show / Folk Dance', d: 'Immerse in local arts & tradition', isTip: true, cost: 300 },
+        { n: 'Rooftop Café & Stargazing', d: 'Unwind with scenic city views', isTip: true, cost: 250 },
+        { n: 'Sunrise Walk & Yoga', d: 'Start the day with mindful energy', isTip: true, cost: 0 },
+        { n: 'Night Heritage Walk', d: 'Guided nocturnal city tour', isTip: true, cost: 200 },
+        { n: 'Local Cooking Class', d: 'Learn to cook regional dishes', isTip: true, cost: 500 },
+      ];
+      schedule.forEach((day, i) => day.items.push(eve[i % eve.length]));
+      return schedule;
+    }
+
+    /* ── [5] COST ESTIMATOR ─────────────────────────────────────────────── */
+    function estimateCost(schedule, days) {
+      const entry = schedule.reduce((s, d) => s + d.items.reduce((a, p) => a + (p.cost || 0), 0), 0);
+      const stay = days * 1200;  // avg mid-range hotel per night
+      const food = days * 600;   // avg meals per day
+      const travel = days * 400;   // avg local transport per day
+      return { entry, stay, food, travel, total: entry + stay + food + travel };
+    }
+
+    /* ── [6] MAIN ORCHESTRATOR ──────────────────────────────────────────── */
+    function generatePlan() {
+      const city = document.getElementById('city').value;
+      const days = Math.min(14, Math.max(1, parseInt(document.getElementById('days').value) || 3));
+      const budget = Math.max(500, parseInt(document.getElementById('budget').value) || 8000);
+      const interest = document.querySelector('input[name="interest"]:checked').value;
+      const errEl = document.getElementById('err');
+
+      if (!city) { errEl.textContent = '⚠️ Please select a city before generating your plan.'; errEl.style.display = 'block'; setTimeout(() => errEl.style.display = 'none', 3500); return; }
+      errEl.style.display = 'none';
+
+      const cityData = KB[city];
+      const tierInfo = getBudgetTier(budget);
+      const { places, rules } = ruleEngine(cityData, interest, days, budget, tierInfo);
+      const schedule = planningAgent(places, days, tierInfo);
+      const costs = estimateCost(schedule, days);
+      renderResult(city, days, interest, budget, tierInfo, schedule, rules, costs);
+    }
+
+    /* ── [7] RENDERER ───────────────────────────────────────────────────── */
+    const INT_LABEL = { beach: '🏖️ Beach', temple: '🛕 Temple', history: '🏛️ History', adventure: '🧗 Adventure', nature: '🌿 Nature', food: '🍜 Food' };
+    const DAY_TITLES = ['Exploration', 'Adventure', 'Discovery', 'Cultural', 'Heritage', 'Nature', 'Relaxation', 'Immersion'];
+    function renderResult(city, days, interest, budget, tierInfo, schedule, rules, costs) {
+      // meta
+      document.getElementById('meta').innerHTML =
+        `<span class="mb">${city}</span><span class="mb o">${days} Day${days > 1 ? 's' : ''}</span><span class="mb g">${INT_LABEL[interest]}</span><span class="mb p">${tierInfo.emoji} ${tierInfo.tier} Budget</span>`;
+      document.getElementById('rsub').textContent = `AI-generated ${days}-day ${interest} itinerary for ${city}`;
+
+      // budget summary
+      document.getElementById('bsum').innerHTML = `
+    <div class="bs-item"><span class="bs-icon">💰</span><div><div class="bs-label">Your Budget</div><div class="bs-val">₹${budget.toLocaleString('en-IN')} <small style="color:var(--tx3)">/person</small></div></div></div>
+    <div class="bs-sep"></div>
+    <div class="bs-item"><span class="bs-icon">🎟️</span><div><div class="bs-label">Entry Fees Est.</div><div class="bs-val">₹${costs.entry.toLocaleString('en-IN')}</div></div></div>
+    <div class="bs-sep"></div>
+    <div class="bs-item"><span class="bs-icon">🏨</span><div><div class="bs-label">Stay Est.</div><div class="bs-val">₹${costs.stay.toLocaleString('en-IN')}</div></div></div>
+    <div class="bs-sep"></div>
+    <div class="bs-item"><span class="bs-icon">🍽️</span><div><div class="bs-label">Food Est.</div><div class="bs-val">₹${costs.food.toLocaleString('en-IN')}</div></div></div>
+    <div class="bs-sep"></div>
+    <div class="bs-item"><span class="bs-icon">🚕</span><div><div class="bs-label">Transport Est.</div><div class="bs-val">₹${costs.travel.toLocaleString('en-IN')}</div></div></div>
+    <div class="bs-sep"></div>
+    <div class="bs-item"><span class="bs-icon">📊</span><div><div class="bs-label">Total Trip Est.</div><div class="bs-val" style="color:${costs.total > budget ? '#c0392b' : 'var(--grn)'}">₹${costs.total.toLocaleString('en-IN')} ${costs.total > budget ? '⚠️' : '✅'}</div></div></div>
+    <div style="width:100%;font-size:.75rem;color:var(--tx3);margin-top:4px">💡 ${tierInfo.tip}</div>
+  `;
+
+      // day cards
+      const grid = document.getElementById('dgrid');
+      grid.innerHTML = '';
+      schedule.forEach(dayPlan => {
+        const dc = document.createElement('div');
+        dc.className = 'gc dc';
+        const title = DAY_TITLES[(dayPlan.day - 1) % DAY_TITLES.length] + ' Day';
+        let items = '';
+        dayPlan.items.forEach((p, i) => {
+          const cls = p.isTip ? 'tip' : '';
+          items += `<li class="pi ${cls}" style="animation-delay:${i * 55}ms">
+        <div><div class="pn">${p.n}</div>${p.d ? `<div class="pnote">${p.d}${p.cost ? ` · ₹${p.cost}` : '  · Free'}</div>` : ''}
+        </div></li>`;
+        });
+        dc.innerHTML = `<div class="dbadge">Day ${dayPlan.day}</div><div class="dtitle">${title}</div><ul class="pl">${items}</ul>`;
+        grid.appendChild(dc);
+      });
+
+      // AI reasoning panel
+      document.getElementById('aipanel').innerHTML = `<h3>🧠 AI Reasoning Trace</h3>`
+        + rules.map(r => `<div class="rr"><span class="rl">${r.l}</span><span class="rarr">▶</span><span>${r.d}</span></div>`).join('')
+        + `<div style="margin-top:12px;font-size:.78rem;color:var(--tx3)">Applied <strong>${rules.length}</strong> production rules · Scheduled <strong>${schedule.reduce((s, d) => s + d.items.length, 0)}</strong> activities across <strong>${schedule.length}</strong> day(s)</div>`;
+
+      // show & scroll
+      const ra = document.getElementById('ra');
+      ra.style.display = 'block';
+      ra.style.animation = 'none';
+      void ra.offsetHeight;
+      ra.style.animation = 'fsu .5s ease both';
+      ra.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  </script>
+</body>
+
+</html>
